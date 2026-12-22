@@ -1257,36 +1257,83 @@
     });
   }
 </script>
-    </script>
-</body>
-</html>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-  import { getFirestore, doc, setDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+  </script>
+    <script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    collection,
+    getDocs,
+    onSnapshot,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "YOUR_API_KEY",
     authDomain: "YOUR_PROJECT.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
+    projectId: "YOUR_PROJECT_ID"
   };
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  const hasPlaceholder = Object.values(firebaseConfig).some((v) => String(v).includes("YOUR_"));
+  let db = null;
 
-  // استدعِ هذه الدالة عند إنشاء حساب جديد
-  export async function saveUserToAdmin(user) {
-    await setDoc(doc(db, "users", user.email.toLowerCase()), {
-      name: user.name,
-      email: user.email.toLowerCase(),
-      role: user.role || "parent",
-      familyCode: user.familyCode || "",
-      createdAt: serverTimestamp()
-    });
+  if (!hasPlaceholder) {
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    db = getFirestore(app);
   }
 
-  // استدعِ هذه الدالة في لوحة الأدمن لجلب كل الحسابات
-  export async function loadAllUsers() {
-    const snap = await getDocs(collection(db, "users"));
-    return snap.docs.map(d => d.data());
+  async function saveUserToAdmin(user) {
+    if (!db || !user || !user.email) return false;
+    const email = String(user.email).trim().toLowerCase();
+    try {
+      await setDoc(
+        doc(db, "users", email),
+        {
+          name: user.name || "",
+          email,
+          role: user.role || "parent",
+          familyCode: user.familyCode || "",
+          updatedAt: serverTimestamp()
+        },
+        { merge: true }
+      );
+      return true;
+    } catch (err) {
+      console.warn("Firestore save skipped:", err);
+      return false;
+    }
   }
+
+  async function loadAllUsers() {
+    if (!db) return [];
+    try {
+      const snap = await getDocs(collection(db, "users"));
+      return snap.docs.map((d) => d.data());
+    } catch (err) {
+      console.warn("Firestore load skipped:", err);
+      return [];
+    }
+  }
+
+  function watchAllUsers(callback) {
+    if (!db) return () => {};
+    try {
+      return onSnapshot(collection(db, "users"), (snap) => {
+        callback(snap.docs.map((d) => d.data()));
+      }, (err) => {
+        console.warn("Firestore watch skipped:", err);
+      });
+    } catch (err) {
+      console.warn("Firestore watch init failed:", err);
+      return () => {};
+    }
+  }
+
+  window.saveUserToAdmin = saveUserToAdmin;
+  window.loadAllUsers = loadAllUsers;
+  window.watchAllUsers = watchAllUsers;
 </script>
+</body>
+</html>
