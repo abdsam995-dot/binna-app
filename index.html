@@ -27,7 +27,7 @@
             line-height: 1.85;
             overflow-x: hidden;
             min-height: 100dvh;
-            padding-bottom: env(safe-area-inset-bottom);
+            padding-bottom: calc(env(safe-area-inset-bottom) + 76px);
         }
         input, select, textarea {
             color: #0f172a;
@@ -52,46 +52,64 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+    <!-- Toast Notification -->
     <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] w-fit px-4 py-3 rounded-2xl shadow-lg text-sm font-bold text-white bg-slate-900"></div>
 
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-slate-100">
+            <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900 mb-2">تأكيد الإجراء</h3>
+            <p id="confirm-message" class="text-sm text-slate-600 mb-6">هل أنت متأكد؟</p>
+            <div class="flex gap-3">
+                <button id="confirm-yes-btn" type="button" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">نعم، نفّذ</button>
+                <button id="confirm-cancel-btn" type="button" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shrink-0">ب</div>
+                <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">ب</div>
                 <div class="min-w-0">
                     <h1 class="text-base sm:text-lg font-extrabold text-slate-950 truncate">بِناء للسلوك العائلي</h1>
                     <p id="header-today-date" class="text-xs font-semibold text-slate-700 truncate"></p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <span id="user-badge" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold"></span>
-                <button id="logout-btn" onclick="logout()" class="hidden px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">خروج</button>
+            <div id="header-actions" class="flex items-center gap-2 shrink-0">
+                <span id="user-badge" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold"></span>
+                <button id="logout-btn" type="button" onclick="logout()" class="hidden px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold">خروج</button>
             </div>
         </div>
     </header>
 
+    <!-- Main Content -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
 
+        <!-- AUTH VIEW -->
         <section id="view-auth" class="max-w-md mx-auto">
             <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
                 <div class="flex bg-slate-100 p-1 rounded-2xl mb-6">
-                    <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-900">تسجيل الدخول</button>
+                    <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-900 shadow-xs">تسجيل الدخول</button>
                     <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-500">حساب جديد</button>
                 </div>
 
+                <!-- Login Form -->
                 <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
                     <div>
                         <label class="block text-sm font-bold text-slate-900 mb-1.5">البريد الإلكتروني</label>
-                        <input id="login-email" type="email" required placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl border">
+                        <input id="login-email" type="email" required autocomplete="email" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-900 mb-1.5">كلمة المرور</label>
-                        <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border">
+                        <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm">
                     </div>
-                    <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">دخول</button>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">دخول</button>
                     <button type="button" onclick="openParentsPortal()" class="w-full py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-sm">دخول أولياء الأمور</button>
                 </form>
 
+                <!-- Register Form -->
                 <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
                     <div id="register-email-alert" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm space-y-2">
                         <p id="register-email-alert-text" class="font-bold"></p>
@@ -99,32 +117,33 @@
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-900 mb-1.5">الاسم الكامل</label>
-                        <input id="reg-name" type="text" required placeholder="مثال: أم محمد أو سارة" class="w-full px-4 py-3 rounded-xl border">
+                        <input id="reg-name" type="text" required placeholder="مثال: أم محمد أو سارة" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-900 mb-1.5">البريد الإلكتروني</label>
-                        <input id="reg-email" type="email" required placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl border">
+                        <input id="reg-email" type="email" required autocomplete="email" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-900 mb-1.5">كلمة المرور</label>
-                        <input id="reg-password" type="password" required minlength="4" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border">
+                        <input id="reg-password" type="password" required minlength="4" autocomplete="new-password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-900 mb-1.5">نوع الحساب</label>
-                        <select id="reg-role" onchange="toggleFamilyCodeInput()" class="w-full px-4 py-3 rounded-xl border">
+                        <select id="reg-role" onchange="toggleFamilyCodeInput()" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm bg-white">
                             <option value="parent">ولي أمر / أم (إنشاء عائلة)</option>
                             <option value="child">ابن / ابنة (انضمام بكود)</option>
                         </select>
                     </div>
                     <div id="reg-family-code-wrap" class="hidden">
                         <label class="block text-sm font-bold text-slate-900 mb-1.5">كود العائلة</label>
-                        <input id="reg-family-code" type="text" placeholder="مثال: FAM-1234" class="w-full px-4 py-3 rounded-xl border uppercase">
+                        <input id="reg-family-code" type="text" placeholder="مثال: FAM-1234" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm uppercase">
                     </div>
-                    <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">إنشاء الحساب</button>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">إنشاء الحساب</button>
                 </form>
             </div>
         </section>
 
+        <!-- PARENT VIEW -->
         <section id="view-parent" class="hidden space-y-6">
             <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -144,9 +163,10 @@
                         <button id="back-to-admin-btn" type="button" onclick="backToAdminPanel()" class="hidden px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">لوحة الأدمن</button>
                     </div>
                     <div id="parent-members-list" class="space-y-2"></div>
+
                     <form onsubmit="addChildToFamily(event)" class="pt-3 border-t border-slate-100 space-y-2.5">
                         <p class="text-xs font-bold text-slate-700">إضافة ابن / ابنة مباشرة</p>
-                        <input id="new-child-name" type="text" required placeholder="اسم الابن أو الابنة" class="w-full px-3.5 py-2.5 rounded-xl border text-sm">
+                        <input id="new-child-name" type="text" required placeholder="اسم الابن أو الابنة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                         <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">إضافة فرد</button>
                     </form>
                 </div>
@@ -157,23 +177,36 @@
                             <h3 class="font-bold text-slate-900">تقييم اليوم لـ: <span id="selected-member-name" class="text-emerald-600">-</span></h3>
                             <span class="text-xs text-slate-500">التاريخ: <strong id="eval-date-label"></strong></span>
                         </div>
-                        <div id="stars-container" class="flex items-center gap-1"></div>
-                        <select id="eval-status" class="w-full px-4 py-3 rounded-xl border text-sm">
-                            <option value="ممتاز">ممتاز</option>
-                            <option value="جيد">جيد</option>
-                            <option value="يحتاج تحسين">يحتاج تحسين</option>
-                        </select>
-                        <textarea id="eval-notes" rows="3" placeholder="ملاحظات الأم..." class="w-full px-4 py-3 rounded-xl border text-sm"></textarea>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">التقييم بالنجوم</label>
+                            <div id="stars-container" class="flex items-center gap-1"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">التصنيف</label>
+                            <select id="eval-status" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm bg-white">
+                                <option value="ممتاز">ممتاز</option>
+                                <option value="جيد">جيد</option>
+                                <option value="يحتاج تحسين">يحتاج تحسين</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">ملاحظات الأم (أشياء تطلبين تغييرها)</label>
+                            <textarea id="eval-notes" rows="3" placeholder="اكتب الملاحظات أو السلوك المطلوب تعديله اليوم..." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm"></textarea>
+                        </div>
+
                         <div class="flex flex-wrap items-center gap-3">
-                            <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">حفظ التقييم</button>
-                            <button type="button" onclick="resetEvaluationForm()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">تفريغ</button>
+                            <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">حفظ التقييم</button>
+                            <button type="button" onclick="resetEvaluationForm()" class="w-full sm:w-auto px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">تفريغ</button>
                         </div>
                     </form>
 
                     <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <h3 class="font-bold text-slate-900">سجل التقييمات السابقة</h3>
-                            <select id="parent-filter-status" onchange="renderParentHistory()" class="px-3.5 py-2 rounded-xl border text-xs font-bold w-full sm:w-44">
+                            <select id="parent-filter-status" onchange="renderParentHistory()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white w-full sm:w-44">
                                 <option value="all">كل التصنيفات</option>
                                 <option value="ممتاز">ممتاز</option>
                                 <option value="جيد">جيد</option>
@@ -186,6 +219,7 @@
             </div>
         </section>
 
+        <!-- CHILD VIEW -->
         <section id="view-child" class="hidden space-y-6">
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div class="bg-white rounded-2xl p-4 border border-slate-200/80">
@@ -201,6 +235,7 @@
                     <p id="child-family-code" class="text-base font-extrabold text-emerald-700 mt-1">-</p>
                 </div>
             </div>
+
             <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <h2 class="text-lg font-bold text-slate-900">تقييم اليوم</h2>
@@ -208,12 +243,14 @@
                 </div>
                 <div id="child-today-card" class="text-sm text-slate-600">لم تقم الأم بإضافة تقييم اليوم بعد.</div>
             </div>
+
             <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80">
                 <h3 class="text-lg font-bold text-slate-900 mb-4">سجل التقييمات السابقة</h3>
                 <div id="child-history-list" class="space-y-3"></div>
             </div>
         </section>
 
+        <!-- ADMIN VIEW -->
         <section id="view-admin" class="hidden space-y-6">
             <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
@@ -227,7 +264,7 @@
                         استيراد JSON
                         <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden">
                     </label>
-                    <button type="button" onclick="resetDemoData()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">إعادة ضبط</button>
+                    <button type="button" onclick="confirmResetDemoData()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">إعادة ضبط</button>
                 </div>
             </div>
 
@@ -239,7 +276,7 @@
             </div>
 
             <form onsubmit="createFamilyFromAdmin(event)" class="bg-white rounded-3xl p-5 border border-slate-200/80 flex flex-col sm:flex-row gap-3">
-                <input id="admin-new-family-name" type="text" required placeholder="اسم العائلة الجديدة" class="flex-1 px-4 py-2.5 rounded-xl border text-sm">
+                <input id="admin-new-family-name" type="text" required placeholder="اسم العائلة الجديدة (مثال: عائلة عبدالله)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
                 <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">إنشاء عائلة</button>
             </form>
 
@@ -253,10 +290,10 @@
                 <table class="w-full text-sm border-collapse">
                     <thead>
                         <tr class="bg-slate-50 text-slate-700">
-                            <th class="p-2.5 border text-right">الاسم</th>
-                            <th class="p-2.5 border text-right">البريد</th>
-                            <th class="p-2.5 border text-right">الدور</th>
-                            <th class="p-2.5 border text-right">كود العائلة</th>
+                            <th class="p-2.5 border border-slate-200 text-right">الاسم</th>
+                            <th class="p-2.5 border border-slate-200 text-right">البريد</th>
+                            <th class="p-2.5 border border-slate-200 text-right">الدور</th>
+                            <th class="p-2.5 border border-slate-200 text-right">كود العائلة</th>
                         </tr>
                     </thead>
                     <tbody id="admin-users-tbody"></tbody>
@@ -265,16 +302,47 @@
         </section>
     </main>
 
+    <!-- Mobile Bottom Nav -->
+    <nav id="mobile-nav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2">
+        <div class="max-w-md mx-auto flex items-center justify-around gap-2">
+            <button id="mnav-admin" type="button" onclick="backToAdminPanel()" class="hidden flex-1 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">الأدمن</button>
+            <button id="mnav-parent" type="button" onclick="openParentsPortal()" class="flex-1 py-2 rounded-xl bg-emerald-50 text-emerald-900 text-xs font-bold">العائلة</button>
+            <button type="button" onclick="logout()" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">خروج</button>
+        </div>
+    </nav>
+
     <script>
         const ADMIN_EMAIL = "abdsam.995@gmail.com";
-        const DB_KEY = "binna_tracker_state_v1";
-        const IDB_NAME = "BinnaTrackerDB";
+        const DB_KEY = "binna_tracker_state_v2";
+        const COOKIE_KEY = "binna_session_email";
+        const IDB_NAME = "BinnaTrackerDB_v2";
         const IDB_STORE = "state";
 
-        let state = { currentUser: null, activeFamilyCode: null, selectedMemberId: null, selectedStars: 5, editingEvalId: null, users: [], families: [], members: [], evaluations: [] };
+        let state = {
+            currentUser: null,
+            activeFamilyCode: null,
+            selectedMemberId: null,
+            selectedStars: 5,
+            editingEvalId: null,
+            acknowledgedIds: [],
+            users: [],
+            families: [],
+            members: [],
+            evaluations: []
+        };
 
-        function safeGetItem(k) { try { return localStorage.getItem(k); } catch { return null; } }
-        function safeSetItem(k, v) { try { localStorage.setItem(k, v); } catch {} }
+        let confirmCallback = null;
+
+        function safeGetItem(k) {
+            try { return localStorage.getItem(k); } catch { return null; }
+        }
+        function safeSetItem(k, v) {
+            try { localStorage.setItem(k, v); } catch {}
+            try {
+                const email = state.currentUser?.email || "";
+                document.cookie = `${COOKIE_KEY}=${encodeURIComponent(email)}; path=/; max-age=2592000; SameSite=Lax`;
+            } catch {}
+        }
         function openIDB() {
             return new Promise((res) => {
                 if (!("indexedDB" in window)) return res(null);
@@ -284,12 +352,26 @@
                 r.onerror = () => res(null);
             });
         }
-        async function saveToIDB(d) { const db = await openIDB(); if (!db) return; db.transaction(IDB_STORE, "readwrite").objectStore(IDB_STORE).put(d, DB_KEY); }
-        async function loadFromIDB() {
-            const db = await openIDB(); if (!db) return null;
-            return new Promise((res) => { const r = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(DB_KEY); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
+        async function saveToIDB(d) {
+            const db = await openIDB();
+            if (!db) return;
+            try { db.transaction(IDB_STORE, "readwrite").objectStore(IDB_STORE).put(d, DB_KEY); } catch {}
         }
-        function persistState() { safeSetItem(DB_KEY, JSON.stringify(state)); saveToIDB(state); }
+        async function loadFromIDB() {
+            const db = await openIDB();
+            if (!db) return null;
+            return new Promise((res) => {
+                try {
+                    const r = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(DB_KEY);
+                    r.onsuccess = () => res(r.result || null);
+                    r.onerror = () => res(null);
+                } catch { res(null); }
+            });
+        }
+        function persistState() {
+            safeSetItem(DB_KEY, JSON.stringify(state));
+            saveToIDB(state);
+        }
         function showToast(msg, err = false) {
             const el = document.getElementById("toast");
             el.textContent = msg;
@@ -298,125 +380,381 @@
             clearTimeout(window.__t);
             window.__t = setTimeout(() => el.classList.add("hidden"), 2800);
         }
+        function openConfirm(title, message, onYes, yesLabel = "نعم، نفّذ") {
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-message").textContent = message;
+            const yesBtn = document.getElementById("confirm-yes-btn");
+            yesBtn.textContent = yesLabel;
+            confirmCallback = onYes;
+            document.getElementById("confirm-modal").classList.remove("hidden");
+        }
+        function closeConfirm() {
+            confirmCallback = null;
+            document.getElementById("confirm-modal").classList.add("hidden");
+        }
+        document.getElementById("confirm-cancel-btn").addEventListener("click", closeConfirm);
+        document.getElementById("confirm-yes-btn").addEventListener("click", () => {
+            const fn = confirmCallback;
+            closeConfirm();
+            if (typeof fn === "function") fn();
+        });
+
         const todayISO = () => new Date().toISOString().slice(0, 10);
         const makeCode = () => "FAM-" + Math.floor(1000 + Math.random() * 9000);
 
         function ensureAdminAccount() {
-            if (!state.users.some(u => u.email.toLowerCase() === ADMIN_EMAIL)) {
+            if (!state.users.some(u => (u.email || "").toLowerCase() === ADMIN_EMAIL)) {
                 state.users.push({ id: "admin-1", name: "عبدالله (الأدمن)", email: ADMIN_EMAIL, role: "admin", familyCode: "FAM-1632" });
             }
             if (!state.families.some(f => f.code === "FAM-1632")) {
                 state.families.push({ code: "FAM-1632", name: "عائلة الإدارة", ownerEmail: ADMIN_EMAIL });
             }
         }
+
         function switchAuthTab(tab) {
             const isLogin = tab === "login";
             document.getElementById("login-form").classList.toggle("hidden", !isLogin);
             document.getElementById("register-form").classList.toggle("hidden", isLogin);
-            document.getElementById("tab-login").className = isLogin ? "flex-1 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-900" : "flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-500";
-            document.getElementById("tab-register").className = !isLogin ? "flex-1 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-900" : "flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-500";
+            document.getElementById("tab-login").className = isLogin ? "flex-1 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-900 shadow-xs" : "flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-500";
+            document.getElementById("tab-register").className = !isLogin ? "flex-1 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-900 shadow-xs" : "flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-500";
             document.getElementById("register-email-alert").classList.add("hidden");
         }
-        function toggleFamilyCodeInput() { document.getElementById("reg-family-code-wrap").classList.toggle("hidden", document.getElementById("reg-role").value !== "child"); }
-        function goToLoginWithEmail() { switchAuthTab("login"); document.getElementById("login-email").value = document.getElementById("reg-email").value.trim(); }
-
+        function toggleFamilyCodeInput() {
+            document.getElementById("reg-family-code-wrap").classList.toggle("hidden", document.getElementById("reg-role").value !== "child");
+        }
+        function goToLoginWithEmail() {
+            const email = document.getElementById("reg-email").value.trim().toLowerCase();
+            switchAuthTab("login");
+            const loginEmail = document.getElementById("login-email");
+            loginEmail.value = email;
+            document.getElementById("login-password").focus();
+        }
         function handleRegister(e) {
             e.preventDefault();
             const name = document.getElementById("reg-name").value.trim();
             const email = document.getElementById("reg-email").value.trim().toLowerCase();
+            const password = document.getElementById("reg-password").value;
             const role = document.getElementById("reg-role").value;
             const codeIn = document.getElementById("reg-family-code").value.trim().toUpperCase();
-            if (state.users.some(u => u.email.toLowerCase() === email)) {
+
+            if (state.users.some(u => (u.email || "").toLowerCase() === email)) {
                 document.getElementById("register-email-alert-text").textContent = "هذا البريد الإلكتروني مسجل مسبقاً.";
                 document.getElementById("register-email-alert").classList.remove("hidden");
                 return;
             }
             let familyCode = codeIn;
-            if (role === "parent") { familyCode = makeCode(); state.families.push({ code: familyCode, name: `عائلة ${name}`, ownerEmail: email }); }
-            else if (!familyCode || !state.families.some(f => f.code === familyCode)) return showToast("أدخل كود عائلة صحيح.", true);
-            const user = { id: "u-" + Date.now(), name, email, role, familyCode };
+            if (role === "parent") {
+                familyCode = makeCode();
+                state.families.push({ code: familyCode, name: `عائلة ${name}`, ownerEmail: email });
+            } else if (!familyCode || !state.families.some(f => f.code === familyCode)) {
+                return showToast("أدخل كود عائلة صحيح للانضمام.", true);
+            }
+
+            const user = { id: "u-" + Date.now(), name, email, password, role, familyCode };
             state.users.push(user);
             if (role === "child") state.members.push({ id: "m-" + Date.now(), name, familyCode, email });
+
             state.currentUser = user;
-            persistState(); showToast("تم إنشاء الحساب"); renderApp();
+            state.activeFamilyCode = role === "parent" ? familyCode : null;
+            persistState();
+            showToast("تم إنشاء الحساب بنجاح");
+            renderApp();
         }
         function handleLogin(e) {
             e.preventDefault();
             const email = document.getElementById("login-email").value.trim().toLowerCase();
-            let user = state.users.find(u => u.email.toLowerCase() === email);
-            if (!user && email === ADMIN_EMAIL) { ensureAdminAccount(); user = state.users.find(u => u.email.toLowerCase() === ADMIN_EMAIL); }
-            if (!user) return showToast("الحساب غير موجود.", true);
-            state.currentUser = user; persistState(); showToast("تم تسجيل الدخول"); renderApp();
+            const password = document.getElementById("login-password").value;
+
+            let user = state.users.find(u => (u.email || "").toLowerCase() === email);
+            if (!user && email === ADMIN_EMAIL) {
+                ensureAdminAccount();
+                user = state.users.find(u => (u.email || "").toLowerCase() === ADMIN_EMAIL);
+                if (!user.password) user.password = password;
+            }
+            if (!user) return showToast("الحساب غير موجود. أنشئ حساباً جديداً.", true);
+            if (user.password && password && user.password !== password) return showToast("كلمة المرور غير صحيحة.", true);
+
+            state.currentUser = user;
+            state.activeFamilyCode = user.role === "admin" ? null : user.familyCode;
+            persistState();
+            showToast("تم تسجيل الدخول");
+            renderApp();
         }
         function openParentsPortal() {
-            const isAdmin = state.currentUser?.email?.toLowerCase() === ADMIN_EMAIL || state.currentUser?.role === "admin";
-            if (isAdmin) { state.activeFamilyCode = state.families[0]?.code || "FAM-1632"; renderApp("parent"); return; }
-            const parentUser = state.users.find(u => u.role === "parent");
-            if (parentUser) { state.currentUser = parentUser; state.activeFamilyCode = parentUser.familyCode; persistState(); renderApp("parent"); }
-            else { switchAuthTab("register"); showToast("أنشئ حساب ولي أمر أولاً."); }
+            const u = state.currentUser;
+            const isAdmin = (u?.email || "").toLowerCase() === ADMIN_EMAIL || u?.role === "admin";
+            if (isAdmin) {
+                ensureAdminAccount();
+                state.activeFamilyCode = state.families[0]?.code || "FAM-1632";
+                persistState();
+                renderApp("parent");
+                return;
+            }
+            if (u?.role === "parent") {
+                state.activeFamilyCode = u.familyCode || state.families[0]?.code || "FAM-1632";
+                persistState();
+                renderApp("parent");
+                return;
+            }
+            const parentUser = state.users.find(x => x.role === "parent");
+            if (parentUser) {
+                state.currentUser = parentUser;
+                state.activeFamilyCode = parentUser.familyCode || "FAM-1632";
+                persistState();
+                showToast(`تم الدخول بحساب: ${parentUser.name}`);
+                renderApp("parent");
+                return;
+            }
+            switchAuthTab("register");
+            showToast("أنشئ حساب ولي أمر أولاً.");
         }
-        function backToAdminPanel() { state.activeFamilyCode = null; renderApp("admin"); }
-        function logout() { state.currentUser = null; state.activeFamilyCode = null; persistState(); switchAuthTab("login"); renderApp("auth"); }
-        function createFamilyFromAdmin(e) { e.preventDefault(); const name = document.getElementById("admin-new-family-name").value.trim(); if (!name) return; const code = makeCode(); state.families.push({ code, name, ownerEmail: ADMIN_EMAIL }); document.getElementById("admin-new-family-name").value = ""; persistState(); renderAdmin(); }
-        function openFamilyAsAdmin(code) { state.activeFamilyCode = code; renderApp("parent"); }
-        function copyFamilyCode() { navigator.clipboard?.writeText(document.getElementById("parent-family-code").textContent); showToast("تم نسخ الكود"); }
-        function addChildToFamily(e) { e.preventDefault(); const name = document.getElementById("new-child-name").value.trim(); const code = state.activeFamilyCode || state.currentUser?.familyCode; if (!name || !code) return; const m = { id: "m-" + Date.now(), name, familyCode: code }; state.members.push(m); state.selectedMemberId = m.id; document.getElementById("new-child-name").value = ""; persistState(); renderParent(); }
-        function renderStars() { document.getElementById("stars-container").innerHTML = [1,2,3,4,5].map(n => `<button type="button" onclick="state.selectedStars=${n};renderStars();" class="star-btn text-2xl ${n <= state.selectedStars ? "text-amber-400" : "text-slate-300"}">★</button>`).join(""); }
-        function resetEvaluationForm() { state.editingEvalId = null; state.selectedStars = 5; document.getElementById("eval-status").value = "ممتاز"; document.getElementById("eval-notes").value = ""; renderStars(); }
+        function backToAdminPanel() {
+            state.activeFamilyCode = null;
+            persistState();
+            renderApp("admin");
+        }
+        function logout() {
+            state.currentUser = null;
+            state.activeFamilyCode = null;
+            persistState();
+            switchAuthTab("login");
+            renderApp("auth");
+        }
+        function createFamilyFromAdmin(e) {
+            e.preventDefault();
+            const name = document.getElementById("admin-new-family-name").value.trim();
+            if (!name) return;
+            const code = makeCode();
+            state.families.push({ code, name, ownerEmail: ADMIN_EMAIL });
+            document.getElementById("admin-new-family-name").value = "";
+            persistState();
+            showToast(`تم إنشاء العائلة (${code})`);
+            renderAdmin();
+        }
+        function openFamilyAsAdmin(code) {
+            state.activeFamilyCode = code;
+            persistState();
+            renderApp("parent");
+        }
+        function copyFamilyCode() {
+            navigator.clipboard?.writeText(document.getElementById("parent-family-code").textContent);
+            showToast("تم نسخ الكود");
+        }
+        function addChildToFamily(e) {
+            e.preventDefault();
+            const name = document.getElementById("new-child-name").value.trim();
+            const code = state.activeFamilyCode || state.currentUser?.familyCode;
+            if (!name || !code) return;
+            const m = { id: "m-" + Date.now(), name, familyCode: code };
+            state.members.push(m);
+            state.selectedMemberId = m.id;
+            document.getElementById("new-child-name").value = "";
+            persistState();
+            showToast("تمت إضافة الفرد");
+            renderParent();
+        }
+        function renderStars() {
+            document.getElementById("stars-container").innerHTML = [1, 2, 3, 4, 5].map(n =>
+                `<button type="button" onclick="state.selectedStars=${n};renderStars();" class="star-btn text-2xl ${n <= state.selectedStars ? "text-amber-400" : "text-slate-300"}">★</button>`
+            ).join("");
+        }
+        function resetEvaluationForm() {
+            state.editingEvalId = null;
+            state.selectedStars = 5;
+            document.getElementById("eval-status").value = "ممتاز";
+            document.getElementById("eval-notes").value = "";
+            renderStars();
+        }
         function saveEvaluation(e) {
             e.preventDefault();
             const code = state.activeFamilyCode || state.currentUser?.familyCode;
             const member = state.members.find(m => m.id === state.selectedMemberId);
             if (!member) return showToast("أضف أو اختر فرداً أولاً.", true);
-            const rec = { id: state.editingEvalId || ("ev-" + Date.now()), familyCode: code, memberId: member.id, memberName: member.name, date: todayISO(), stars: state.selectedStars, status: document.getElementById("eval-status").value, notes: document.getElementById("eval-notes").value.trim() };
+            const rec = {
+                id: state.editingEvalId || ("ev-" + Date.now()),
+                familyCode: code,
+                memberId: member.id,
+                memberName: member.name,
+                date: todayISO(),
+                stars: state.selectedStars,
+                status: document.getElementById("eval-status").value,
+                notes: document.getElementById("eval-notes").value.trim()
+            };
             const i = state.evaluations.findIndex(x => x.id === rec.id);
             if (i >= 0) state.evaluations[i] = rec; else state.evaluations.unshift(rec);
-            persistState(); resetEvaluationForm(); showToast("تم حفظ التقييم"); renderParentHistory();
+            persistState();
+            resetEvaluationForm();
+            showToast("تم حفظ التقييم");
+            renderParentHistory();
         }
-        function editEvaluation(id) { const ev = state.evaluations.find(x => x.id === id); if (!ev) return; state.editingEvalId = ev.id; state.selectedMemberId = ev.memberId; state.selectedStars = ev.stars; document.getElementById("eval-status").value = ev.status; document.getElementById("eval-notes").value = ev.notes; renderParent(); }
-        function deleteEvaluation(id) { state.evaluations = state.evaluations.filter(x => x.id !== id); persistState(); renderParentHistory(); }
+        function editEvaluation(id) {
+            const ev = state.evaluations.find(x => x.id === id);
+            if (!ev) return;
+            state.editingEvalId = ev.id;
+            state.selectedMemberId = ev.memberId;
+            state.selectedStars = ev.stars;
+            document.getElementById("eval-status").value = ev.status;
+            document.getElementById("eval-notes").value = ev.notes;
+            renderParent();
+        }
+        function deleteEvaluation(id) {
+            openConfirm("حذف التقييم", "هل أنت متأكد من حذف هذا التقييم نهائياً؟", () => {
+                state.evaluations = state.evaluations.filter(x => x.id !== id);
+                persistState();
+                showToast("تم حذف التقييم");
+                renderParentHistory();
+            }, "نعم، احذف");
+        }
+        function acknowledgeNote(id) {
+            if (!state.acknowledgedIds.includes(id)) {
+                state.acknowledgedIds.push(id);
+                persistState();
+                showToast("تم تأكيد قراءة الملاحظة");
+                renderChild();
+            }
+        }
         function renderParent() {
             const code = state.activeFamilyCode || state.currentUser?.familyCode;
             const fam = state.families.find(f => f.code === code) || { code, name: "عائلتي" };
             document.getElementById("parent-family-name").textContent = fam.name;
             document.getElementById("parent-family-code").textContent = fam.code;
             document.getElementById("eval-date-label").textContent = todayISO();
-            const isAdmin = state.currentUser?.email?.toLowerCase() === ADMIN_EMAIL || state.currentUser?.role === "admin";
+            const isAdmin = (state.currentUser?.email || "").toLowerCase() === ADMIN_EMAIL || state.currentUser?.role === "admin";
             document.getElementById("back-to-admin-btn").classList.toggle("hidden", !isAdmin);
+
             const members = state.members.filter(m => m.familyCode === code);
             if (!state.selectedMemberId && members[0]) state.selectedMemberId = members[0].id;
-            document.getElementById("parent-members-list").innerHTML = members.length ? members.map(m => `<button type="button" onclick="state.selectedMemberId='${m.id}';renderParent();" class="w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold border ${m.id === state.selectedMemberId ? "bg-emerald-50 border-emerald-500 text-emerald-900" : "bg-slate-50 border-slate-200 text-slate-700"}">${m.name}</button>`).join("") : `<p class="text-xs text-slate-500">لا يوجد أبناء مضافون بعد.</p>`;
+            document.getElementById("parent-members-list").innerHTML = members.length
+                ? members.map(m => `<button type="button" onclick="state.selectedMemberId='${m.id}';renderParent();" class="w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold border ${m.id === state.selectedMemberId ? "bg-emerald-50 border-emerald-500 text-emerald-900" : "bg-slate-50 border-slate-200 text-slate-700"}">${m.name}</button>`).join("")
+                : `<p class="text-xs text-slate-500">لا يوجد أبناء مضافون بعد.</p>`;
+
             const sel = members.find(m => m.id === state.selectedMemberId);
             document.getElementById("selected-member-name").textContent = sel ? sel.name : "-";
-            renderStars(); renderParentHistory();
+            renderStars();
+            renderParentHistory();
         }
         function renderParentHistory() {
             const code = state.activeFamilyCode || state.currentUser?.familyCode;
             const filter = document.getElementById("parent-filter-status").value;
-            const list = state.evaluations.filter(ev => ev.familyCode === code && (!state.selectedMemberId || ev.memberId === state.selectedMemberId) && (filter === "all" || ev.status === filter));
-            document.getElementById("parent-history-list").innerHTML = list.length ? list.map(ev => `<div class="p-4 rounded-2xl border border-slate-200 flex flex-wrap items-start justify-between gap-3"><div><p class="font-bold text-sm">${ev.memberName} — <span class="text-amber-500">${"★".repeat(ev.stars)}</span> (${ev.status})</p><p class="text-xs text-slate-500 mt-0.5">${ev.date}</p><p class="text-sm text-slate-700 mt-1.5">${ev.notes || "بدون ملاحظات"}</p></div><div class="flex gap-2"><button type="button" onclick="editEvaluation('${ev.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">تعديل</button><button type="button" onclick="deleteEvaluation('${ev.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">حذف</button></div></div>`).join("") : `<p class="text-sm text-slate-500">لا توجد تقييمات.</p>`;
+            const list = state.evaluations.filter(ev =>
+                ev.familyCode === code &&
+                (!state.selectedMemberId || ev.memberId === state.selectedMemberId) &&
+                (filter === "all" || ev.status === filter)
+            );
+            document.getElementById("parent-history-list").innerHTML = list.length
+                ? list.map(ev => `
+                    <div class="p-4 rounded-2xl border border-slate-200 flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <p class="font-bold text-sm">${ev.memberName} — <span class="text-amber-500">${"★".repeat(ev.stars)}</span> (${ev.status})</p>
+                            <p class="text-xs text-slate-500 mt-0.5">${ev.date}</p>
+                            <p class="text-sm text-slate-700 mt-1.5">${ev.notes || "بدون ملاحظات"}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="editEvaluation('${ev.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">تعديل</button>
+                            <button type="button" onclick="deleteEvaluation('${ev.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">حذف</button>
+                        </div>
+                    </div>
+                `).join("")
+                : `<p class="text-sm text-slate-500">لا توجد تقييمات.</p>`;
         }
         function renderChild() {
             const u = state.currentUser;
             const my = state.evaluations.filter(ev => ev.familyCode === u.familyCode && ev.memberName === u.name);
-            document.getElementById("child-avg-stars").textContent = my.length ? (my.reduce((a,b)=>a+b.stars,0)/my.length).toFixed(1) : "0.0";
+            document.getElementById("child-avg-stars").textContent = my.length ? (my.reduce((a, b) => a + b.stars, 0) / my.length).toFixed(1) : "0.0";
             document.getElementById("child-eval-count").textContent = my.length;
             document.getElementById("child-family-code").textContent = u.familyCode || "-";
+
             const todayEv = my.find(ev => ev.date === todayISO());
-            if (todayEv) { document.getElementById("child-today-badge").textContent = todayEv.status; document.getElementById("child-today-card").innerHTML = `<p class="text-amber-500 text-lg">${"★".repeat(todayEv.stars)}</p><p class="mt-2">${todayEv.notes || "لا توجد ملاحظات اليوم."}</p>`; }
-            document.getElementById("child-history-list").innerHTML = my.length ? my.map(ev => `<div class="p-3.5 rounded-2xl border border-slate-200"><p class="font-bold text-sm">${ev.date} — ${ev.status} <span class="text-amber-500">${"★".repeat(ev.stars)}</span></p><p class="text-sm text-slate-700 mt-1">${ev.notes || "-"}</p></div>`).join("") : `<p class="text-sm text-slate-500">لا يوجد سجل بعد.</p>`;
+            if (todayEv) {
+                const ack = state.acknowledgedIds.includes(todayEv.id);
+                document.getElementById("child-today-badge").textContent = todayEv.status;
+                document.getElementById("child-today-card").innerHTML = `
+                    <p class="text-amber-500 text-lg">${"★".repeat(todayEv.stars)}</p>
+                    <p class="mt-2 text-slate-800">${todayEv.notes || "لا توجد ملاحظات اليوم."}</p>
+                    <button type="button" onclick="acknowledgeNote('${todayEv.id}')" class="mt-3 px-4 py-2 rounded-xl text-xs font-bold ${ack ? "bg-emerald-50 text-emerald-700" : "bg-slate-900 text-white"}">${ack ? "تم تأكيد القراءة ✓" : "تأكيد قراءة الملاحظة"}</button>
+                `;
+            }
+            document.getElementById("child-history-list").innerHTML = my.length
+                ? my.map(ev => `<div class="p-3.5 rounded-2xl border border-slate-200"><p class="font-bold text-sm">${ev.date} — ${ev.status} <span class="text-amber-500">${"★".repeat(ev.stars)}</span></p><p class="text-sm text-slate-700 mt-1">${ev.notes || "-"}</p></div>`).join("")
+                : `<p class="text-sm text-slate-500">لا يوجد سجل بعد.</p>`;
         }
         function renderAdmin() {
             document.getElementById("stat-families").textContent = state.families.length;
             document.getElementById("stat-users").textContent = state.users.length;
             document.getElementById("stat-members").textContent = state.members.length;
             document.getElementById("stat-evaluations").textContent = state.evaluations.length;
-            document.getElementById("admin-families-list").innerHTML = state.families.map(f => `<div class="p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-2"><div><p class="font-bold">${f.name}</p><p class="text-xs text-slate-500">${f.code}</p></div><button type="button" onclick="openFamilyAsAdmin('${f.code}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">دخول العائلة</button></div>`).join("");
-            document.getElementById("admin-users-tbody").innerHTML = state.users.map(u => `<tr><td class="p-2.5 border">${u.name}</td><td class="p-2.5 border">${u.email}</td><td class="p-2.5 border">${u.role}</td><td class="p-2.5 border">${u.familyCode || "-"}</td></tr>`).join("");
+            document.getElementById("admin-families-list").innerHTML = state.families.map(f => `
+                <div class="p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+                    <div><p class="font-bold">${f.name}</p><p class="text-xs text-slate-500">${f.code}</p></div>
+                    <button type="button" onclick="openFamilyAsAdmin('${f.code}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">دخول العائلة</button>
+                </div>
+            `).join("");
+            document.getElementById("admin-users-tbody").innerHTML = state.users.map(u => `
+                <tr>
+                    <td class="p-2.5 border border-slate-200">${u.name}</td>
+                    <td class="p-2.5 border border-slate-200">${u.email}</td>
+                    <td class="p-2.5 border border-slate-200">${u.role}</td>
+                    <td class="p-2.5 border border-slate-200">${u.familyCode || "-"}</td>
+                </tr>
+            `).join("");
         }
-        function exportBackupJSON() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"})); a.download = `binna-backup-${todayISO()}.json`; a.click(); }
-        function importBackupJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { state = {...state, ...JSON.parse(r.result)}; ensureAdminAccount(); persistState(); renderApp(); } catch { showToast("ملف غير صالح", true); } }; r.readAsText(f); }
-        function resetDemoData() { state = { currentUser:null, activeFamilyCode:null, selectedMemberId:null, selectedStars:5, editingEvalId:null, users:[], families:[], members:[], evaluations:[] }; ensureAdminAccount(); persistState(); renderApp("auth"); }
+        function exportBackupJSON() {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+            a.download = `binna-backup-${todayISO()}.json`;
+            a.click();
+            showToast("تم تصدير النسخة الاحتياطية");
+        }
+        function importBackupJSON(e) {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+                try {
+                    state = { ...state, ...JSON.parse(r.result) };
+                    ensureAdminAccount();
+                    persistState();
+                    showToast("تم استيراد النسخة الاحتياطية");
+                    renderApp();
+                } catch {
+                    showToast("ملف JSON غير صالح", true);
+                }
+            };
+            r.readAsText(f);
+        }
+        function confirmResetDemoData() {
+            openConfirm("إعادة ضبط البيانات", "سيتم مسح الحسابات والعائلات والتقييمات المحلية وإبقاء حساب الأدمن فقط.", () => {
+                state = { currentUser: null, activeFamilyCode: null, selectedMemberId: null, selectedStars: 5, editingEvalId: null, acknowledgedIds: [], users: [], families: [], members: [], evaluations: [] };
+                ensureAdminAccount();
+                persistState();
+                showToast("تمت إعادة الضبط");
+                renderApp("auth");
+            }, "نعم، أعد الضبط");
+        }
         function renderApp(forced = null) {
             document.getElementById("header-today-date").textContent = todayISO();
-            ["view-auth
+            ["view-auth", "view-parent", "view-child", "view-admin"].forEach(id => document.getElementById(id).classList.add("hidden"));
+            const u = state.currentUser;
+            const isAdmin = (u?.email || "").toLowerCase() === ADMIN_EMAIL || u?.role === "admin";
+            document.getElementById("logout-btn").classList.toggle("hidden", !u);
+            document.getElementById("user-badge").classList.toggle("hidden", !u);
+            document.getElementById("mobile-nav").classList.toggle("hidden", !u);
+            document.getElementById("mnav-admin").classList.toggle("hidden", !isAdmin);
+            if (u) document.getElementById("user-badge").textContent = `${u.name} (${isAdmin ? "أدمن" : u.role})`;
+            const t = forced || (!u ? "auth" : (isAdmin && !state.activeFamilyCode) ? "admin" : u.role === "child" ? "child" : "parent");
+            document.getElementById(`view-${t}`).classList.remove("hidden");
+            if (t === "admin") renderAdmin();
+            if (t === "parent") renderParent();
+            if (t === "child") renderChild();
+        }
+        (async function initApp() {
+            const raw = safeGetItem(DB_KEY);
+            if (raw) { try { state = { ...state, ...JSON.parse(raw) }; } catch {} }
+            const idb = await loadFromIDB();
+            if (idb && !state.users.length) state = { ...state, ...idb };
+            ensureAdminAccount();
+            renderApp();
+        })();
+    </script>
+</body>
+</html>
