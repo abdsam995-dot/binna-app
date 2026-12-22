@@ -1135,6 +1135,128 @@
         } else {
             initApp();
         }
+        <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getFirestore, doc, setDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // استدعِ هذه الدالة عند إنشاء حساب جديد
+  export async function saveUserToAdmin(user) {
+    await setDoc(doc(db, "users", user.email.toLowerCase()), {
+      name: user.name,
+      email: user.email.toLowerCase(),
+      role: user.role || "parent",
+      familyCode: user.familyCode || "",
+      createdAt: serverTimestamp()
+    });
+  }
+
+  // استدعِ هذه الدالة في لوحة الأدمن لجلب كل الحسابات
+  export async function loadAllUsers() {
+    const snap = await getDocs(collection(db, "users"));
+    return snap.docs.map(d => d.data());
+  }
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    collection,
+    getDocs,
+    onSnapshot,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  async function saveUserToAdmin(user) {
+    if (!user || !user.email) return;
+    const email = String(user.email).trim().toLowerCase();
+    await setDoc(
+      doc(db, "users", email),
+      {
+        name: user.name || "",
+        email,
+        role: user.role || "parent",
+        familyCode: user.familyCode || "",
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+  }
+
+  async function loadAllUsers() {
+    const snap = await getDocs(collection(db, "users"));
+    return snap.docs.map((d) => d.data());
+  }
+
+  function watchAllUsers(callback) {
+    return onSnapshot(collection(db, "users"), (snap) => {
+      callback(snap.docs.map((d) => d.data()));
+    });
+  }
+
+  window.saveUserToAdmin = saveUserToAdmin;
+  window.loadAllUsers = loadAllUsers;
+  window.watchAllUsers = watchAllUsers;
+
+  // ربط تلقائي قدر الإمكان مع أي فورم إنشاء حساب يرسل البيانات
+  document.addEventListener("submit", (e) => {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const emailInput = form.querySelector('input[type="email"], input[name*="email" i]');
+    const nameInput = form.querySelector('input[name*="name" i], input[placeholder*="الاسم"]');
+    if (!emailInput) return;
+
+    const email = emailInput.value.trim();
+    const name = nameInput ? nameInput.value.trim() : "";
+    if (!email) return;
+
+    saveUserToAdmin({ email, name, role: "parent" }).catch((err) => {
+      console.error("Firestore save error:", err);
+    });
+  }, true);
+
+  // تحديث جدول الأدمن تلقائياً إذا وُجد tbody داخل الصفحة
+  const adminTbody = document.querySelector("table tbody");
+  if (adminTbody) {
+    watchAllUsers((users) => {
+      if (!users.length) return;
+      const isAdminView = document.body.innerText.includes("لوحة إدارة العائلات والحسابات");
+      if (!isAdminView) return;
+
+      adminTbody.innerHTML = users
+        .map((u) => `
+          <tr>
+            <td>${u.name || "-"}</td>
+            <td>${u.email || "-"}</td>
+            <td>-</td>
+            <td>${u.role || "parent"}</td>
+            <td>${u.familyCode || "-"}</td>
+            <td>Firestore</td>
+          </tr>
+        `)
+        .join("");
+    });
+  }
+</script>
     </script>
 </body>
 </html>
