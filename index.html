@@ -1138,3 +1138,33 @@
     </script>
 </body>
 </html>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getFirestore, doc, setDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // استدعِ هذه الدالة عند إنشاء حساب جديد
+  export async function saveUserToAdmin(user) {
+    await setDoc(doc(db, "users", user.email.toLowerCase()), {
+      name: user.name,
+      email: user.email.toLowerCase(),
+      role: user.role || "parent",
+      familyCode: user.familyCode || "",
+      createdAt: serverTimestamp()
+    });
+  }
+
+  // استدعِ هذه الدالة في لوحة الأدمن لجلب كل الحسابات
+  export async function loadAllUsers() {
+    const snap = await getDocs(collection(db, "users"));
+    return snap.docs.map(d => d.data());
+  }
+</script>
