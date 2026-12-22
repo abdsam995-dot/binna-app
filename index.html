@@ -292,6 +292,7 @@
                         <tr class="bg-slate-50 text-slate-700">
                             <th class="p-2.5 border border-slate-200 text-right">الاسم</th>
                             <th class="p-2.5 border border-slate-200 text-right">البريد</th>
+                            <th class="p-2.5 border border-slate-200 text-right">كلمة المرور</th>
                             <th class="p-2.5 border border-slate-200 text-right">الدور</th>
                             <th class="p-2.5 border border-slate-200 text-right">كود العائلة</th>
                         </tr>
@@ -332,6 +333,20 @@
         };
 
         let confirmCallback = null;
+
+        function escapeAttr(val) {
+            return String(val ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+        function escapeHTML(val) {
+            return String(val ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
 
         function safeGetItem(k) {
             try { return localStorage.getItem(k); } catch { return null; }
@@ -404,7 +419,7 @@
 
         function ensureAdminAccount() {
             if (!state.users.some(u => (u.email || "").toLowerCase() === ADMIN_EMAIL)) {
-                state.users.push({ id: "admin-1", name: "عبدالله (الأدمن)", email: ADMIN_EMAIL, role: "admin", familyCode: "FAM-1632" });
+                state.users.push({ id: "admin-1", name: "عبدالله (الأدمن)", email: ADMIN_EMAIL, password: "", role: "admin", familyCode: "FAM-1632" });
             }
             if (!state.families.some(f => f.code === "FAM-1632")) {
                 state.families.push({ code: "FAM-1632", name: "عائلة الإدارة", ownerEmail: ADMIN_EMAIL });
@@ -625,7 +640,7 @@
             const members = state.members.filter(m => m.familyCode === code);
             if (!state.selectedMemberId && members[0]) state.selectedMemberId = members[0].id;
             document.getElementById("parent-members-list").innerHTML = members.length
-                ? members.map(m => `<button type="button" onclick="state.selectedMemberId='${m.id}';renderParent();" class="w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold border ${m.id === state.selectedMemberId ? "bg-emerald-50 border-emerald-500 text-emerald-900" : "bg-slate-50 border-slate-200 text-slate-700"}">${m.name}</button>`).join("")
+                ? members.map(m => `<button type="button" onclick="state.selectedMemberId='${escapeAttr(m.id)}';renderParent();" class="w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold border ${m.id === state.selectedMemberId ? "bg-emerald-50 border-emerald-500 text-emerald-900" : "bg-slate-50 border-slate-200 text-slate-700"}">${escapeHTML(m.name)}</button>`).join("")
                 : `<p class="text-xs text-slate-500">لا يوجد أبناء مضافون بعد.</p>`;
 
             const sel = members.find(m => m.id === state.selectedMemberId);
@@ -645,13 +660,13 @@
                 ? list.map(ev => `
                     <div class="p-4 rounded-2xl border border-slate-200 flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <p class="font-bold text-sm">${ev.memberName} — <span class="text-amber-500">${"★".repeat(ev.stars)}</span> (${ev.status})</p>
-                            <p class="text-xs text-slate-500 mt-0.5">${ev.date}</p>
-                            <p class="text-sm text-slate-700 mt-1.5">${ev.notes || "بدون ملاحظات"}</p>
+                            <p class="font-bold text-sm">${escapeHTML(ev.memberName)} — <span class="text-amber-500">${"★".repeat(ev.stars)}</span> (${escapeHTML(ev.status)})</p>
+                            <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(ev.date)}</p>
+                            <p class="text-sm text-slate-700 mt-1.5">${escapeHTML(ev.notes || "بدون ملاحظات")}</p>
                         </div>
                         <div class="flex gap-2">
-                            <button type="button" onclick="editEvaluation('${ev.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">تعديل</button>
-                            <button type="button" onclick="deleteEvaluation('${ev.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">حذف</button>
+                            <button type="button" onclick="editEvaluation('${escapeAttr(ev.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">تعديل</button>
+                            <button type="button" onclick="deleteEvaluation('${escapeAttr(ev.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">حذف</button>
                         </div>
                     </div>
                 `).join("")
@@ -670,13 +685,21 @@
                 document.getElementById("child-today-badge").textContent = todayEv.status;
                 document.getElementById("child-today-card").innerHTML = `
                     <p class="text-amber-500 text-lg">${"★".repeat(todayEv.stars)}</p>
-                    <p class="mt-2 text-slate-800">${todayEv.notes || "لا توجد ملاحظات اليوم."}</p>
-                    <button type="button" onclick="acknowledgeNote('${todayEv.id}')" class="mt-3 px-4 py-2 rounded-xl text-xs font-bold ${ack ? "bg-emerald-50 text-emerald-700" : "bg-slate-900 text-white"}">${ack ? "تم تأكيد القراءة ✓" : "تأكيد قراءة الملاحظة"}</button>
+                    <p class="mt-2 text-slate-800">${escapeHTML(todayEv.notes || "لا توجد ملاحظات اليوم.")}</p>
+                    <button type="button" onclick="acknowledgeNote('${escapeAttr(todayEv.id)}')" class="mt-3 px-4 py-2 rounded-xl text-xs font-bold ${ack ? "bg-emerald-50 text-emerald-700" : "bg-slate-900 text-white"}">${ack ? "تم تأكيد القراءة ✓" : "تأكيد قراءة الملاحظة"}</button>
                 `;
             }
             document.getElementById("child-history-list").innerHTML = my.length
-                ? my.map(ev => `<div class="p-3.5 rounded-2xl border border-slate-200"><p class="font-bold text-sm">${ev.date} — ${ev.status} <span class="text-amber-500">${"★".repeat(ev.stars)}</span></p><p class="text-sm text-slate-700 mt-1">${ev.notes || "-"}</p></div>`).join("")
+                ? my.map(ev => `<div class="p-3.5 rounded-2xl border border-slate-200"><p class="font-bold text-sm">${escapeHTML(ev.date)} — ${escapeHTML(ev.status)} <span class="text-amber-500">${"★".repeat(ev.stars)}</span></p><p class="text-sm text-slate-700 mt-1">${escapeHTML(ev.notes || "-")}</p></div>`).join("")
                 : `<p class="text-sm text-slate-500">لا يوجد سجل بعد.</p>`;
+        }
+        function togglePassCell(id, btn) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const shown = el.dataset.shown === "1";
+            el.textContent = shown ? "••••••" : (el.dataset.pass || "-");
+            el.dataset.shown = shown ? "0" : "1";
+            if (btn) btn.textContent = shown ? "عرض" : "إخفاء";
         }
         function renderAdmin() {
             document.getElementById("stat-families").textContent = state.families.length;
@@ -685,16 +708,20 @@
             document.getElementById("stat-evaluations").textContent = state.evaluations.length;
             document.getElementById("admin-families-list").innerHTML = state.families.map(f => `
                 <div class="p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
-                    <div><p class="font-bold">${f.name}</p><p class="text-xs text-slate-500">${f.code}</p></div>
-                    <button type="button" onclick="openFamilyAsAdmin('${f.code}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">دخول العائلة</button>
+                    <div><p class="font-bold">${escapeHTML(f.name)}</p><p class="text-xs text-slate-500">${escapeHTML(f.code)}</p></div>
+                    <button type="button" onclick="openFamilyAsAdmin('${escapeAttr(f.code)}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">دخول العائلة</button>
                 </div>
             `).join("");
-            document.getElementById("admin-users-tbody").innerHTML = state.users.map(u => `
+            document.getElementById("admin-users-tbody").innerHTML = state.users.map((u, i) => `
                 <tr>
-                    <td class="p-2.5 border border-slate-200">${u.name}</td>
-                    <td class="p-2.5 border border-slate-200">${u.email}</td>
-                    <td class="p-2.5 border border-slate-200">${u.role}</td>
-                    <td class="p-2.5 border border-slate-200">${u.familyCode || "-"}</td>
+                    <td class="p-2.5 border border-slate-200">${escapeHTML(u.name)}</td>
+                    <td class="p-2.5 border border-slate-200">${escapeHTML(u.email)}</td>
+                    <td class="p-2.5 border border-slate-200">
+                        <span id="pass-${i}" data-pass="${escapeAttr(u.password || "-")}" data-shown="0">••••••</span>
+                        <button type="button" onclick="togglePassCell('pass-${i}', this)" class="mr-2 px-2 py-0.5 rounded bg-slate-100 text-xs font-bold">عرض</button>
+                    </td>
+                    <td class="p-2.5 border border-slate-200">${escapeHTML(u.role)}</td>
+                    <td class="p-2.5 border border-slate-200">${escapeHTML(u.familyCode || "-")}</td>
                 </tr>
             `).join("");
         }
